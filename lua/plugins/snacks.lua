@@ -6,7 +6,7 @@ local M = {
         bigfile = { enabled = true },
         quickfile = { enabled = true },
         image = { enabled = true },
-        scroll = { enabled = true },
+        scroll = { enabled = false },
         statuscolumn = { enabled = true },
     },
     init = function()
