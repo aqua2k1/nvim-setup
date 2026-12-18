@@ -14,10 +14,12 @@ map({ "i", "c" }, "<C-k>", "<Up>",    { silent = true, desc = "Up" })
 map({ "i", "c" }, "<C-j>", "<Down>",  { silent = true, desc = "Down" })
 
 -- Editor
-map({ "i", "n", "s" }, "<Esc>", function()
+local function escape_and_clear_hlsearch()
     vim.cmd("noh")
     return "<Esc>"
-end, { expr = true, desc = "Escape and clear hlsearch" })
+end
+map({ "i", "n", "s" }, "<Esc>", escape_and_clear_hlsearch, { expr = true, desc = "Escape and clear hlsearch" })
+map("i", "<C-c>", "<Esc>", { desc = "Esc (same as <Esc>)" })
 map({ "i", "x", "n", "s" }, "<C-s>", "<cmd>w<cr><esc>", { desc = "Save file" })
 map("n", "<C-c>", "<cmd>qa<cr>", { desc = "Quit" })
 map("v", "<", "<gv", { desc = "Indent left" })
