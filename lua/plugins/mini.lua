@@ -1,48 +1,55 @@
-local surround = {
-    'echasnovski/mini.surround',
-    version = '*',
-    opts = {
-        mappings = {
-            add = 'sa',            -- Acommentdd surrounding in Normal and Visual modes
-            delete = 'sd',         -- Delete surrounding
-            find = 'sf',           -- Find surrounding (to the right)
-            find_left = 'sF',      -- Find surrounding (to the left)
-            highlight = 'sh',      -- Highlight surrounding
-            replace = 'sr',        -- Replace surrounding
-            update_n_lines = 'sn', -- Update `n_lines`
-
-            suffix_last = 'l',     -- Suffix to search with "prev" method
-            suffix_next = 'n',     -- Suffix to search with "next" method
+return {
+    {
+        "echasnovski/mini.surround",
+        version = "*",
+        keys = {
+            { "sa", mode = { "n", "x" }, desc = "Add surrounding" },
+            { "sd", mode = { "n", "x" }, desc = "Delete surrounding" },
+            { "sr", mode = { "n", "x" }, desc = "Replace surrounding" },
+            { "sf", mode = { "n", "x" }, desc = "Find surrounding (right)" },
+            { "sF", mode = { "n", "x" }, desc = "Find surrounding (left)" },
+            { "sh", mode = { "n", "x" }, desc = "Highlight surrounding" },
+            { "sn", mode = { "n", "x" }, desc = "Update n_lines" },
+        },
+        opts = {
+            mappings = {
+                add = "sa",
+                delete = "sd",
+                find = "sf",
+                find_left = "sF",
+                highlight = "sh",
+                replace = "sr",
+                update_n_lines = "sn",
+                suffix_last = "l",
+                suffix_next = "n",
+            },
         },
     },
-    keys = {
-        { "sa", "sa", mode = { "n", "v", "o" }, desc = "Add srround" },
-        { "sd", "sd", mode = { "n", "v", "o" }, desc = "Delete surround" },
-        { "sr", "sr", mode = { "n", "v", "o" }, desc = "Replace surround" },
-        { "sf", "sf", mode = { "n", "v", "o" }, desc = "Find surround (to the right)" },
-        { "sF", "sF", mode = { "n", "v", "o" }, desc = "Find surround (to the Left)" },
-        { "sn", "sn", mode = { "n", "v", "o" }, desc = "Update 'n_lines'" },
-    }
-}
-
-local autopairs = {
-    "echasnovski/mini.pairs",
-    event = { "InsertEnter" },
-    opts = {
-        modes = { insert = true, command = true, terminal = false },
-        -- skip autopair when next character is one of these
-        skip_next = [=[[%w%%%'%[%"%.%`%$]]=],
-        -- skip autopair when the cursor is inside these treesitter nodes
-        skip_ts = { "string" },
-        -- skip autopair when next character is closing pair
-        -- and there are more closing pairs than opening pairs
-        skip_unbalanced = true,
-        -- better deal with markdown code blocks
-        markdown = true,
-    }
-}
-
-return {
-    surround,
-    autopairs,
+    {
+        "echasnovski/mini.pairs",
+        version = "*",
+        event = "InsertEnter",
+        opts = {
+            modes = { insert = true, command = true, terminal = false },
+        },
+    },
+    {
+        "echasnovski/mini.align",
+        version = "*",
+        keys = {
+            { "ga", mode = { "n", "x" }, desc = "Align" },
+            { "gA", mode = { "n", "x" }, desc = "Align with preview" },
+        },
+        opts = {},
+    },
+    {
+        "echasnovski/mini.icons",
+        version = "*",
+        event = "VeryLazy",
+        opts = {},
+        config = function(_, opts)
+            require("mini.icons").setup(opts)
+            MiniIcons.mock_nvim_web_devicons()
+        end,
+    },
 }

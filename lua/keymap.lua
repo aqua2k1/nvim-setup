@@ -1,41 +1,18 @@
-local map = vim.keymap.set
+local function bind(specs)
+    for _, s in ipairs(specs) do
+        vim.keymap.set(s[1], s[2], s[3], {
+            silent = true,
+            expr = s.expr,
+            desc = s[4],
+        })
+    end
+end
 
--- Motion
-map({ "n", "x" },       "j",  "v:count==0?'gj':'j'", { expr = true, silent = true, desc = "Down" })
-map({ "n", "x" },       "k",  "v:count==0?'gk':'k'", { expr = true, silent = true, desc = "Up" })
-map({ "n", "v", "o" },  "gh", "^",                   { silent = true, desc = "Line head" })
-map({ "n", "v", "o" },  "gl", "$",                   { silent = true, desc = "Line tail" })
-map({ "n", "o", "x", "v" }, "gm", "%",               { desc = "Match" })
-
--- Insert / command navigation
-map("i", "<C-h>", "<Left>",  { silent = true, desc = "Left" })
-map({ "i", "c" }, "<C-l>", "<Right>", { silent = true, desc = "Right" })
-map({ "i", "c" }, "<C-k>", "<Up>",    { silent = true, desc = "Up" })
-map({ "i", "c" }, "<C-j>", "<Down>",  { silent = true, desc = "Down" })
-
--- Editor
 local function escape_and_clear_hlsearch()
     vim.cmd("noh")
     return "<Esc>"
 end
-map({ "i", "n", "s" }, "<Esc>", escape_and_clear_hlsearch, { expr = true, desc = "Escape and clear hlsearch" })
-map("i", "<C-c>", "<Esc>", { desc = "Esc (same as <Esc>)" })
-map({ "i", "x", "n", "s" }, "<C-s>", "<cmd>w<cr><esc>", { desc = "Save file" })
-map("n", "<C-c>", "<cmd>qa<cr>", { desc = "Quit" })
-map("v", "<", "<gv", { desc = "Indent left" })
-map("v", ">", ">gv", { desc = "Indent right" })
 
--- Comments
-map("n", "gco", "o<esc>Vcx<esc><cmd>normal gcc<cr>fxa<bs>", { desc = "Add comment below" })
-map("n", "gcO", "O<esc>Vcx<esc><cmd>normal gcc<cr>fxa<bs>", { desc = "Add comment above" })
-
--- Windows
-map("n", "<C-Up>",    "<cmd>resize +2<cr>",          { desc = "Increase window height" })
-map("n", "<C-Down>",  "<cmd>resize -2<cr>",          { desc = "Decrease window height" })
-map("n", "<C-Left>",  "<cmd>vertical resize -2<cr>", { desc = "Decrease window width" })
-map("n", "<C-Right>", "<cmd>vertical resize +2<cr>", { desc = "Increase window width" })
-
--- Quickfix
 local function qf_toggle()
     if vim.iter(vim.fn.getwininfo()):find(function(w) return w.quickfix == 1 end) then
         vim.cmd("cclose")
@@ -43,41 +20,71 @@ local function qf_toggle()
         vim.cmd("copen")
     end
 end
-map("n", "<leader>q", qf_toggle,     { desc = "Toggle quickfix" })
-local function qf_prev()
-    if vim.tbl_isempty(vim.fn.getqflist()) then return end
-    if not pcall(vim.cmd.cprev) then vim.cmd.clast() end
+
+local function qf_step(cmd, wrap_cmd)
+    return function()
+        if vim.tbl_isempty(vim.fn.getqflist()) then return end
+        if not pcall(vim.cmd[cmd]) then vim.cmd[wrap_cmd]() end
+    end
 end
-local function qf_next()
-    if vim.tbl_isempty(vim.fn.getqflist()) then return end
-    if not pcall(vim.cmd.cnext) then vim.cmd.cfirst() end
-end
-map("n", "[q", qf_prev, { desc = "Prev quickfix" })
-map("n", "]q", qf_next, { desc = "Next quickfix" })
 
--- Buffers
-map("n", "<leader>bv", "<cmd>vsplit Empty<cr>", { desc = "Split vertical" })
-map("n", "<leader>bs", "<cmd>split Empty<cr>",  { desc = "Split horizontal" })
-map("n", "<leader>bc", "<cmd>enew<cr>",         { desc = "New buffer" })
-map("n", "<leader>bd", "<cmd>bd!<cr>",          { desc = "Delete buffer" })
-map("n", "[b",         "<cmd>bprevious<cr>",    { desc = "Prev buffer" })
-map("n", "]b",         "<cmd>bnext<cr>",        { desc = "Next buffer" })
+-- Motion
+bind({
+    { { "n", "x" },           "j",  "v:count==0?'gj':'j'", "Down",      expr = true },
+    { { "n", "x" },           "k",  "v:count==0?'gk':'k'", "Up",        expr = true },
+    { { "n", "v", "o" },      "gh", "^",                   "Line head" },
+    { { "n", "v", "o" },      "gl", "$",                   "Line tail" },
+    { { "n", "o", "x", "v" }, "gm", "%",                   "Match" },
+})
 
--- Misc
-map("n", "<F10>", "<cmd>Lazy<cr>", { desc = "Lazy" })
+-- Editing
+bind({
+    { { "i", "n", "s" },      "<Esc>", escape_and_clear_hlsearch,                   "Escape & clear hlsearch", expr = true },
+    { "i",                    "<C-c>", "<Esc>",                                     "Escape" },
+    { { "i", "x", "n", "s" }, "<C-s>", "<cmd>w<cr><esc>",                           "Save file" },
+    { "n",                    "<C-c>", "<cmd>qa<cr>",                               "Quit all" },
+    { "v",                    "<",     "<gv",                                       "Indent left" },
+    { "v",                    ">",     ">gv",                                       "Indent right" },
+    { "n",                    "gco",   "o<esc>Vcx<esc><cmd>normal gcc<cr>fxa<bs>",  "Add comment below" },
+    { "n",                    "gcO",   "O<esc>Vcx<esc><cmd>normal gcc<cr>fxa<bs>",  "Add comment above" },
+})
 
--- Cmdline
--- 光标移动
-map('c', '<C-b>', '<Left>')   -- 后退一个字符
-map('c', '<C-f>', '<Right>')  -- 前进一个字符
-map('c', '<C-a>', '<Home>')   -- 跳到行首
-map('c', '<C-e>', '<End>')    -- 跳到行尾
+-- Insert & cmdline navigation
+bind({
+    { "i",           "<C-h>", "<Left>",  "Left" },
+    { { "i", "c" },  "<C-l>", "<Right>", "Right" },
+    { { "i", "c" },  "<C-k>", "<Up>",    "Up" },
+    { { "i", "c" },  "<C-j>", "<Down>",  "Down" },
+    { "c",           "<C-b>", "<Left>",  "Cmdline left" },
+    { "c",           "<C-f>", "<Right>", "Cmdline right" },
+    { "c",           "<C-a>", "<Home>",  "Cmdline home" },
+    { "c",           "<C-e>", "<End>",   "Cmdline end" },
+    { "c",           "<C-d>", "<Del>",   "Cmdline delete" },
+    { "c",           "<C-h>", "<BS>",    "Cmdline backspace" },
+    { "c",           "<C-w>", "<C-S-w>", "Cmdline delete word" },
+    { "c",           "<C-n>", "<Down>",  "Cmdline next history" },
+    { "c",           "<C-p>", "<Up>",    "Cmdline prev history" },
+})
 
--- 删除
-map('c', '<C-d>', '<Del>')    -- 删除光标后一个字符
-map('c', '<C-h>', '<BS>')     -- 删除光标前一个字符
-map('c', '<C-w>', '<C-S-w>')  -- 删除前一个单词 (1)
+-- Windows, tabs & buffers
+bind({
+    { "n", "<C-Up>",    "<cmd>resize +2<cr>",          "Increase window height" },
+    { "n", "<C-Down>",  "<cmd>resize -2<cr>",          "Decrease window height" },
+    { "n", "<C-Left>",  "<cmd>vertical resize -2<cr>", "Decrease window width" },
+    { "n", "<C-Right>", "<cmd>vertical resize +2<cr>", "Increase window width" },
+    { "n", "<C-w>t",    "<cmd>tab sbuffer<cr>",        "Open buffer in new tab" },
+    { "n", "<leader>bv", "<cmd>vnew<cr>",              "Split vertical" },
+    { "n", "<leader>bs", "<cmd>new<cr>",               "Split horizontal" },
+    { "n", "<leader>bc", "<cmd>enew<cr>",              "New buffer" },
+    { "n", "<leader>bd", "<cmd>bd!<cr>",               "Delete buffer" },
+    { "n", "[b",         "<cmd>bprevious<cr>",         "Prev buffer" },
+    { "n", "]b",         "<cmd>bnext<cr>",             "Next buffer" },
+})
 
--- 在历史命令中前后翻找
-map('c', '<C-n>', '<Down>')   -- 下一条历史命令
-map('c', '<C-p>', '<Up>')     -- 上一条历史命
+-- Quickfix & misc
+bind({
+    { "n", "<leader>q", qf_toggle,                 "Toggle quickfix" },
+    { "n", "[q",        qf_step("cprev", "clast"), "Prev quickfix" },
+    { "n", "]q",        qf_step("cnext", "cfirst"), "Next quickfix" },
+    { "n", "<F10>",     "<cmd>Lazy<cr>",           "Lazy" },
+})

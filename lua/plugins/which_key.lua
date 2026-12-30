@@ -7,13 +7,8 @@ local M = {
             mappings = false,
         },
         spec = {
-            { "<leader>a", mode = { "n", "x" }, group = "ai" },
-            { "<leader>s", mode = "n",          group = "session" },
-            { "<leader>b", mode = "n",          group = "buffer" },
-            { "<leader>h", mode = "n",          group = "help" },
-            { "<leader>t", mode = { "n", "x" }, group = "term" },
-            { "<leader>o", mode = "n",          group = "task" },
-            { "<leader>g", mode = { "n", "x" }, group = "git" },
+            { "<leader>b", mode = "n",      group = "buffer" },
+            { "<leader>f", mode = "n",      group = "find" },
             { "<leader>w", proxy = "<c-w>", group = "windows" },
         }
     },
